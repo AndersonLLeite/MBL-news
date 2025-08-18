@@ -1,0 +1,5 @@
+{
+  "name": "MBL News Portal",
+  "description": "A news website for the MBL party, inspired by the G1 portal's design. It features a homepage with a three-column layout, individual article pages, and a password-protected admin panel for content management.",
+  "requestFramePermissions": []
+}
