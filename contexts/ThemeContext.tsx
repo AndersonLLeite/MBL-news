@@ -21,7 +21,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     const userMedia = window.matchMedia('(prefers-color-scheme: dark)');
     if (userMedia.matches) return 'dark';
     
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
