@@ -19,7 +19,7 @@ const LoginPage: React.FC = () => {
     if (success) {
       navigate('/admin');
     } else {
-      setError('Credenciais inválidas. Tente "admin@mbl.com" e "password".');
+      setError('Credenciais inválidas.');
     }
   };
 
@@ -43,7 +43,7 @@ const LoginPage: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full px-3 py-2 mt-1 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 bg-white dark:bg-gray-700 dark:text-gray-200"
-              placeholder="admin@mbl.com"
+              placeholder="email@gmail.com"
             />
           </div>
           <div>

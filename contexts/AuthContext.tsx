@@ -1,12 +1,14 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { authService } from '../services/authService';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../firebaseConfig';
+import { auth, db } from '../firebaseConfig';
+import { doc, getDoc } from 'firebase/firestore';
 
-// Define a simple, serializable user object to avoid circular structure errors
+// Agora o user tem o campo opcional isAdmin
 export interface SimpleUser {
   uid: string;
   email: string | null;
+  isAdmin?: boolean;
 }
 
 interface AuthContextType {
@@ -28,12 +30,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Store a simplified user object instead of the full Firebase user
+        let isAdmin = false;
+
+        try {
+          // Busca documento do usuário no Firestore
+          const userDoc = await getDoc(doc(db, "users", user.uid));
+          if (userDoc.exists()) {
+            isAdmin = userDoc.data().isAdmin === true;
+          }
+        } catch (error) {
+          console.error("Erro ao buscar dados do usuário no Firestore:", error);
+        }
+
         setCurrentUser({
           uid: user.uid,
           email: user.email,
+          isAdmin,
         });
       } else {
         setCurrentUser(null);
@@ -41,19 +55,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(false);
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
     const user = await authService.login(email, password);
-    // onAuthStateChanged will handle updating the state
+    // onAuthStateChanged já vai atualizar o estado
     return !!user;
   };
 
   const logout = async () => {
     await authService.logout();
-    // onAuthStateChanged will handle clearing the state
+    // onAuthStateChanged vai limpar o estado
   };
 
   const isAuthenticated = !!currentUser;
