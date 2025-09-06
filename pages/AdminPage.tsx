@@ -55,6 +55,8 @@ const AdminPage: React.FC = () => {
     category: '',
   });
 
+  const [searchTerm, setSearchTerm] = useState(""); // 🔎 termo de busca
+
   // Buscar artigos
   const fetchArticles = useCallback(async () => {
     setIsLoading(true);
@@ -114,6 +116,13 @@ const AdminPage: React.FC = () => {
     resetForm();
   };
 
+  // 🔎 Filtrar artigos
+  const filteredArticles = articles.filter(article =>
+    article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    article.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    article.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="container mx-auto px-4 py-8 text-gray-900 dark:text-gray-100">
       <div className="flex justify-between items-center mb-6">
@@ -124,6 +133,17 @@ const AdminPage: React.FC = () => {
         >
           {isFormVisible ? 'Cancelar' : 'Novo Artigo'}
         </button>
+      </div>
+
+      {/* 🔎 Campo de pesquisa */}
+      <div className="mb-6">
+        <input
+          type="text"
+          placeholder="Pesquisar por título, autor ou categoria..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full p-2 border rounded bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+        />
       </div>
 
       {isFormVisible && (
@@ -146,17 +166,21 @@ const AdminPage: React.FC = () => {
 
       {isLoading ? <p>Carregando artigos...</p> : (
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-          <ul className="space-y-4">
-            {articles.map(article => (
-              <li key={article.id} className="flex justify-between items-center p-3 border dark:border-gray-700 rounded-md">
-                <span>{article.title}</span>
-                <div className="space-x-2">
-                  <button onClick={() => handleEdit(article)} className="bg-yellow-500 text-white px-3 py-1 rounded">Editar</button>
-                  <button onClick={() => handleDelete(article.id)} className="bg-red-600 text-white px-3 py-1 rounded">Apagar</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {filteredArticles.length === 0 ? (
+            <p>Nenhum artigo encontrado.</p>
+          ) : (
+            <ul className="space-y-4">
+              {filteredArticles.map(article => (
+                <li key={article.id} className="flex justify-between items-center p-3 border dark:border-gray-700 rounded-md">
+                  <span>{article.title}</span>
+                  <div className="space-x-2">
+                    <button onClick={() => handleEdit(article)} className="bg-yellow-500 text-white px-3 py-1 rounded">Editar</button>
+                    <button onClick={() => handleDelete(article.id)} className="bg-red-600 text-white px-3 py-1 rounded">Apagar</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

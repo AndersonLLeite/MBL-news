@@ -12,36 +12,50 @@ import ArticlePage from './pages/ArticlePage';
 import LoginPage from './pages/LoginPage';
 import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
-import AboutPage from './pages/AboutPage';
+import CategoryPage from './pages/categoryPage';
+import DashboardPage from './pages/dashboardPage'; // 🔥 novo import
 
 function App() {
   return (
     <ThemeProvider>
-        <AuthProvider>
+      <AuthProvider>
         <HashRouter>
-            <div className="flex flex-col min-h-screen">
+          <div className="flex flex-col min-h-screen">
             <Header />
             <main className="flex-grow">
-                <Routes>
+              <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route path="/about" element={<AboutPage />} />
                 <Route path="/article/:id" element={<ArticlePage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route 
-                    path="/admin" 
-                    element={
+                <Route path="/category/:categoryName" element={<CategoryPage />} />
+
+                {/* 🔥 Página de administração */}
+                <Route
+                  path="/admin"
+                  element={
                     <AdminRoute>
-                        <AdminPage />
+                      <AdminPage />
                     </AdminRoute>
-                    } 
+                  }
                 />
+
+                {/* 🔥 Dashboard em uma aba separada */}
+                <Route
+                  path="/admin/dashboard"
+                  element={
+                    <AdminRoute>
+                      <DashboardPage />
+                    </AdminRoute>
+                  }
+                />
+
                 <Route path="*" element={<NotFoundPage />} />
-                </Routes>
+              </Routes>
             </main>
             <Footer />
-            </div>
+          </div>
         </HashRouter>
-        </AuthProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
